@@ -2353,7 +2353,6 @@ impl State {
                 let _ = SetWindowRgn(self.hwnd, Some(rgn), true);
                 self.paint_now();
             }
-
         }
         if previous != (self.dpi, self.left, self.top, self.width, self.scroll, self.capacity) {
             self.hide_windows();

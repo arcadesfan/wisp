@@ -327,7 +327,7 @@ pub fn apply_backdrop(
                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
             );
         }
-        let system = set(DWMWA_SYSTEMBACKDROP_TYPE, material.0).is_ok();
+               let system = set(DWMWA_SYSTEMBACKDROP_TYPE, material.0).is_ok();
         let _ = DwmExtendFrameIntoClientArea(
             hwnd,
             &MARGINS {
@@ -337,16 +337,23 @@ pub fn apply_backdrop(
                 cyBottomHeight: if persistent { 0 } else { -1 },
             },
         );
-        if !persistent {
-            let _ = windows::Win32::Graphics::Gdi::SetWindowRgn(hwnd, None, false);
+        {
+            use windows::Win32::Foundation::RECT;
+            use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+            use windows::Win32::UI::HiDpi::GetDpiForWindow;
+            use windows::Win32::UI::WindowsAndMessaging::GetWindowRect;
+            let mut rc = RECT::default();
+            if GetWindowRect(hwnd, &mut rc).is_ok() {
+                let scale = GetDpiForWindow(hwnd) as f32 / 96.0;
+                let r = (16.0 * scale).round() as i32;
+                let rgn = CreateRoundRectRgn(0, 0, rc.right - rc.left + 1, rc.bottom - rc.top + 1, r, r);
+                let _ = SetWindowRgn(hwnd, Some(rgn), true);
+            }
         }
-        let composition = composition_accent(hwnd, if accent { Accent::Blur } else { Accent::Off }, &palette);
+        let composition = false;
         if !system || accent && !composition {
             palette = Palette::with_tint(dark, false, tint);
         }
-    }
-    palette
-}
 
 /// The material for a persistent surface while it changes size. Composition
 /// acrylic blurs again on every resize, so motion uses a flat color. A dock
@@ -366,7 +373,7 @@ pub fn apply_moving_backdrop(
         return solid;
     };
     let palette = Palette::with_tint(dark, true, Some(tint));
-    if composition_accent(hwnd, Accent::Tint, &palette) {
+    if composition_accent(hwnd, Accent::Off, &palette) {
         palette
     } else {
         solid
