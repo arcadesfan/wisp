@@ -1200,14 +1200,21 @@ impl Launcher {
                 rect.top,
                 width,
                 height,
-                if raise {
+                                if raise {
                     SWP_NOACTIVATE
                 } else {
                     SWP_NOACTIVATE | SWP_NOZORDER
                 },
             );
+            use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+            use windows::Win32::UI::HiDpi::GetDpiForWindow;
+            let scale = GetDpiForWindow(self.hwnd) as f32 / 96.0;
+            let r = (16.0 * scale).round() as i32;
+            let rgn = CreateRoundRectRgn(0, 0, width + 1, height + 1, r, r);
+            let _ = SetWindowRgn(self.hwnd, Some(rgn), true);
         }
         self.renderer.resize(width.max(1) as u32, height.max(1) as u32);
+
         // The dock tells other apps where its icons are once the morph ends.
         if self.morph.is_some()
             && let Some(dock) = &mut self.dock

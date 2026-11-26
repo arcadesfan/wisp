@@ -2343,12 +2343,17 @@ impl State {
             let known = GetWindowRect(self.hwnd, &mut old).is_ok();
             let resized = !known || old.right - old.left != width || old.bottom - old.top != height;
             let flags = SWP_NOACTIVATE | SWP_NOZORDER | if resized { SWP_NOCOPYBITS } else { SWP_NOSIZE };
-            if resized || old.left != x || old.top != y {
+                        if resized || old.left != x || old.top != y {
                 let _ = SetWindowPos(self.hwnd, None, x, y, width, height, flags);
             }
             if resized {
+                use windows::Win32::Graphics::Gdi::{CreateRoundRectRgn, SetWindowRgn};
+                let r = (16.0 * scale).round() as i32;
+                let rgn = CreateRoundRectRgn(0, 0, width + 1, height + 1, r, r);
+                let _ = SetWindowRgn(self.hwnd, Some(rgn), true);
                 self.paint_now();
             }
+
         }
         if previous != (self.dpi, self.left, self.top, self.width, self.scroll, self.capacity) {
             self.hide_windows();
