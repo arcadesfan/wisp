@@ -241,3 +241,4 @@ Wisp sends nothing about you or your PC. It connects to the internet only to:
 ## License
 
 [MIT](LICENSE) © Sumir Seth
+
