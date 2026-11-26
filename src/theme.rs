@@ -327,7 +327,7 @@ pub fn apply_backdrop(
                 SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED,
             );
         }
-               let system = set(DWMWA_SYSTEMBACKDROP_TYPE, material.0).is_ok();
+                 let system = set(DWMWA_SYSTEMBACKDROP_TYPE, material.0).is_ok();
         let _ = DwmExtendFrameIntoClientArea(
             hwnd,
             &MARGINS {
@@ -354,6 +354,10 @@ pub fn apply_backdrop(
         if !system || accent && !composition {
             palette = Palette::with_tint(dark, false, tint);
         }
+    }
+    palette
+}
+
 
 /// The material for a persistent surface while it changes size. Composition
 /// acrylic blurs again on every resize, so motion uses a flat color. A dock
